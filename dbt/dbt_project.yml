@@ -1,0 +1,39 @@
+name: mandi
+version: "1.0.0"
+config-version: 2
+profile: mandi
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  spike_pct_threshold: 30     # % above trailing 7-day average that counts as a spike
+  stale_market_days: 7        # a market with no report for this many days is "stale"
+  outlier_ratio: 2.5          # modal price this many times above/below the rolling median = outlier
+
+models:
+  mandi:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: table
+    marts:
+      +schema: marts
+      +materialized: table
+
+seeds:
+  mandi:
+    +schema: seeds
+    market_aliases:
+      +column_types:
+        alias_key: varchar
+        canonical_market: varchar
+
+flags:
+  send_anonymous_usage_stats: false

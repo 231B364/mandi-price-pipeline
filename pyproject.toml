@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mandi-price-pipeline"
+version = "1.0.0"
+description = "Daily Agmarknet mandi price pipeline: ingestion, dbt models, forecasting and a Streamlit dashboard"
+requires-python = ">=3.10"
+dependencies = [
+    "duckdb>=1.1",
+    "pandas>=2.1",
+    "pyarrow>=14",
+    "requests>=2.31",
+    "pyyaml>=6",
+    "python-dotenv>=1.0",
+    "dbt-duckdb>=1.8",
+    "prophet>=1.1.5",
+]
+
+[project.optional-dependencies]
+dashboard = ["streamlit>=1.35", "plotly>=5.20"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+mandi = "mandi.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

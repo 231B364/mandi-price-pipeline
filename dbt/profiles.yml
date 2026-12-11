@@ -1,0 +1,8 @@
+mandi:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      # Set by the `mandi` CLI to an absolute path; default works when run from the repo root.
+      path: "{{ env_var('MANDI_DB_PATH', 'data/mandi.duckdb') }}"
+      threads: 2

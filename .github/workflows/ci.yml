@@ -1,0 +1,29 @@
+name: ci
+
+# On every push / pull request: unit tests + a full end-to-end run on synthetic data
+# (fast models only) in a scratch directory, so committed data is never touched.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["data/**"]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MANDI_DB_PATH: /tmp/mandi/ci.duckdb
+      MANDI_LAKE_DIR: /tmp/mandi/lake
+      MANDI_SERVING_DIR: /tmp/mandi/serving
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - name: Unit tests
+        run: pytest -q
+      - name: End-to-end on sample data (dbt build includes all data tests)
+        run: python -m mandi demo --models naive_last,seasonal_naive_7,ridge_direct

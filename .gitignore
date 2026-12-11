@@ -1,0 +1,25 @@
+# working database (rebuilt from data/lake on every run)
+data/*.duckdb
+data/*.duckdb.wal
+
+# large raw downloads and generated sample CSVs
+data/backfill/
+data/sample/
+
+# dbt
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+dbt/.user.yml
+logs/
+
+# python
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# secrets
+.env
+.streamlit/secrets.toml

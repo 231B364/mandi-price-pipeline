@@ -1,0 +1,81 @@
+version: 2
+
+models:
+  - name: fct_daily_prices
+    description: >
+      Clean daily price per market and commodity (Rs per quintal). Varieties are combined
+      (median modal). Arrivals in tonnes are joined where CEDA reports them.
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [price_date, state, market, commodity]
+    columns:
+      - name: daily_price_id
+        data_tests: [unique, not_null]
+      - name: price_date
+        data_tests:
+          - not_null
+          - not_in_future
+      - name: modal_price
+        data_tests:
+          - not_null
+          - positive_values
+          - price_range_consistent:
+              arguments:
+                min_column: min_price
+                max_column: max_price
+      - name: arrivals_tonnes
+        data_tests:
+          - positive_values:
+              config:
+                severity: warn
+
+  - name: dim_markets
+    description: One row per mandi with coverage information.
+    columns:
+      - name: market_id
+        data_tests: [unique, not_null]
+
+  - name: mart_market_reporting
+    description: Reporting reliability per market and commodity; is_stale flags markets that went quiet.
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [state, market, commodity]
+    columns:
+      - name: coverage_ratio
+        data_tests: [not_null]
+
+  - name: mart_mandi_spread
+    description: Daily cross-market price spread per commodity (days with >= 3 reporting markets).
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [price_date, commodity]
+    columns:
+      - name: spread_pct
+        data_tests: [not_null]
+
+  - name: mart_price_spikes
+    description: Market-days where modal price is >= spike threshold above the trailing 7-day average.
+    columns:
+      - name: daily_price_id
+        data_tests:
+          - unique
+          - relationships:
+              arguments:
+                to: ref('fct_daily_prices')
+                field: daily_price_id
+
+  - name: mart_seasonality
+    description: Monthly seasonal index per commodity and year (month average / year average).
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [commodity, year, month]
+    columns:
+      - name: seasonal_index
+        data_tests: [positive_values]
+
+  - name: mart_data_quality
+    description: Row counts by month, commodity, source and acceptance status.

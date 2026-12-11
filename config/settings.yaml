@@ -1,0 +1,42 @@
+# Central configuration for the mandi price pipeline.
+# Paths are relative to the repository root.
+
+paths:
+  database: data/mandi.duckdb        # working DuckDB file (rebuilt from the lake, not committed)
+  lake: data/lake                    # source of truth: filtered parquet snapshots (committed)
+  serving: data/serving              # parquet exports read by the dashboard (committed)
+
+# Commodities to track (names as they appear in Agmarknet).
+commodities:
+  - Onion
+  - Tomato
+  - Potato
+
+# During backfill, keep only the N markets per commodity with the most reporting days.
+# Keeps the repo small and the forecasts meaningful (busy mandis have dense history).
+markets_per_commodity: 25
+
+# Only load history from this date onward.
+backfill_start_date: "2019-01-01"
+
+datagovin:
+  # "Variety-wise Daily Market Prices" API on data.gov.in (the feed behind the
+  # "Current Daily Price of Various Commodities from Various Markets (Mandi)" dataset).
+  # If data.gov.in changes the resource, update the id here.
+  resource_id: 9ef84268-d588-465a-a308-a864a43d0070
+  base_url: https://api.data.gov.in/resource
+  page_size: 200          # data.gov.in often times out on big pages; halves automatically on timeout
+  timeout_seconds: 90     # the API is slow; 30s is often not enough
+  max_retries: 5
+
+forecast:
+  horizon_days: 14             # forecast 2 weeks ahead
+  backtest_folds: 4            # rolling-origin folds
+  min_history_days: 400        # skip series with less history than this
+  markets_per_commodity: 5     # forecast only the busiest N markets per commodity
+  arrivals_lag_days: 14        # arrivals regressor is lagged by the horizon so future values are known
+  models: [naive_last, seasonal_naive_7, prophet, prophet_arrivals, ridge_direct]
+
+alerts:
+  spike_pct_threshold: 30      # flag a market when modal price is >= 30% above its trailing 7-day average
+  stale_market_days: 7         # flag markets that have not reported for this many days

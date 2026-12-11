@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: int_market_names
+    description: Canonical display name per normalised market key (seed mapping, else most common spelling).
+    columns:
+      - name: market_key
+        data_tests: [unique, not_null]
+      - name: market
+        data_tests: [not_null]
+
+  - name: int_prices_flagged
+    description: Every staged price row with its canonical market and rejection_reason (NULL = accepted).
+    columns:
+      - name: rejection_reason
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['duplicate', 'missing_price', 'non_positive_price', 'inconsistent_range', 'outlier']
+      - name: price_date
+        data_tests: [not_null]
+
+  - name: int_arrivals_cleaned
+    description: Daily arrivals (tonnes) per state/market/commodity.
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [arrival_date, state, market, commodity]
+    columns:
+      - name: arrivals_tonnes
+        data_tests: [not_null]

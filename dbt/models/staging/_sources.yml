@@ -1,0 +1,28 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: Raw layer written by the Python loaders (CEDA backfill, data.gov.in daily API, or sample data).
+    freshness:
+      warn_after: {count: 2, period: day}
+      error_after: {count: 5, period: day}
+    loaded_at_field: loaded_at
+    tables:
+      - name: prices
+        description: One row per source/date/market/commodity/variety/grade, prices in Rs per quintal.
+        columns:
+          - name: source
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: ['ceda', 'datagovin', 'sample']
+          - name: price_date
+            data_tests: [not_null]
+          - name: market
+            data_tests: [not_null]
+      - name: arrivals
+        description: Arrival quantities (tonnes) from the CEDA backfill.
+        columns:
+          - name: arrival_date
+            data_tests: [not_null]

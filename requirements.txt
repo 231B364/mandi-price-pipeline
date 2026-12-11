@@ -1,0 +1,7 @@
+# Dashboard-only dependencies (Streamlit Community Cloud reads this file).
+# The full pipeline is installed with:  pip install -e ".[dashboard,dev]"
+streamlit>=1.40
+plotly>=5.20
+duckdb>=1.1
+pandas>=2.1
+pyarrow>=14
