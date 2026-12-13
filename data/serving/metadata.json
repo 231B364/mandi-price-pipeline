@@ -1,0 +1,23 @@
+{
+  "generated_at": "2026-12-13T05:42:49+00:00",
+  "as_of_date": null,
+  "last_successful_ingest": null,
+  "sources": [],
+  "is_demo_data": false,
+  "max_history_days": 0,
+  "min_history_days_for_forecast": 400,
+  "commodities": [
+    "Onion",
+    "Tomato",
+    "Potato"
+  ],
+  "row_counts": {
+    "fct_daily_prices": 0,
+    "dim_markets": 0,
+    "mart_market_reporting": 0,
+    "mart_mandi_spread": 0,
+    "mart_price_spikes": 0,
+    "mart_seasonality": 0,
+    "mart_data_quality": 0
+  }
+}
